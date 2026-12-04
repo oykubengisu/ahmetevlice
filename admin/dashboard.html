@@ -663,19 +663,19 @@
                     <h1>Medya Galerisi</h1>
                     <button class="btn btn-primary" id="upload-media-btn">
                         <i class="fas fa-cloud-upload-alt"></i>
-                        Fotoğraf Yükle
+                        Dosya Yükle
                     </button>
                 </div>
                 
                 <div class="media-upload-zone" id="media-upload-zone">
                     <i class="fas fa-cloud-upload-alt"></i>
-                    <h3>Fotoğrafları buraya sürükleyin</h3>
-                    <p>veya yüklemek için tıklayın</p>
-                    <input type="file" id="media-file-input" accept="image/*" multiple hidden>
+                    <h3>Görsel veya PDF dosyalarını buraya sürükleyin</h3>
+                    <p>JPG, PNG, WEBP veya PDF — yüklemek için tıklayın</p>
+                    <input type="file" id="media-file-input" accept="image/*,application/pdf,.pdf" multiple hidden>
                 </div>
                 
                 <div class="media-filter">
-                    <span class="media-count"><span id="media-count">0</span> fotoğraf</span>
+                    <span class="media-count"><span id="media-count">0</span> dosya</span>
                     <div class="media-view-toggle">
                         <button class="view-btn active" data-view="grid"><i class="fas fa-th"></i></button>
                         <button class="view-btn" data-view="list"><i class="fas fa-list"></i></button>
@@ -688,8 +688,8 @@
                 
                 <div class="empty-state" id="media-empty">
                     <i class="fas fa-images"></i>
-                    <h3>Henüz fotoğraf yok</h3>
-                    <p>İlk fotoğrafınızı yüklemek için yukarıdaki butonu kullanın.</p>
+                    <h3>Henüz dosya yok</h3>
+                    <p>İlk görsel veya PDF dosyanızı yüklemek için yukarıdaki butonu kullanın.</p>
                 </div>
             </section>
             
@@ -775,7 +775,13 @@
             </div>
             <div class="modal-body">
                 <div style="display:flex; gap:16px; align-items:flex-start;">
-                    <img id="edit-media-preview" alt="Önizleme" style="width:120px; height:120px; object-fit:cover; border-radius: var(--radius-md); background: var(--admin-card); border: 1px solid var(--admin-border);"/>
+                    <div id="edit-media-preview-wrap" style="width:120px; height:120px; border-radius: var(--radius-md); background: var(--admin-card); border: 1px solid var(--admin-border); overflow:hidden; display:flex; align-items:center; justify-content:center;">
+                        <img id="edit-media-preview" alt="Önizleme" style="width:100%; height:100%; object-fit:cover; display:none;"/>
+                        <div id="edit-media-pdf-preview" style="display:none; text-align:center; color:#b91c1c;">
+                            <i class="fas fa-file-pdf" style="font-size:42px;"></i>
+                            <div style="font-size:11px; font-weight:600; margin-top:6px;">PDF</div>
+                        </div>
+                    </div>
                     <div style="flex:1;">
                         <div class="text-muted" id="edit-media-name" style="margin-bottom:10px;">-</div>
                         <div class="form-group" style="margin-bottom:0;">
@@ -798,6 +804,7 @@
         <span class="toast-message"></span>
     </div>
     
+    <script src="/gallery-media-utils.js"></script>
     <script src="/admin/admin.js"></script>
 </body>
 </html>

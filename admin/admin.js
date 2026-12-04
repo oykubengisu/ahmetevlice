@@ -1012,8 +1012,19 @@ function initEditMediaModal() {
         mediaToEdit = id;
 
         const item = (mediaItemsCache || []).find(m => String(m.id) === String(id));
+        const pdfPreview = document.getElementById('edit-media-pdf-preview');
         if (item) {
-            if (previewImg) previewImg.src = item.data;
+            const isPdf = getMediaKindFromItem(item) === 'pdf';
+            if (previewImg) {
+                if (isPdf) {
+                    previewImg.style.display = 'none';
+                    previewImg.removeAttribute('src');
+                } else {
+                    previewImg.style.display = 'block';
+                    previewImg.src = item.data;
+                }
+            }
+            if (pdfPreview) pdfPreview.style.display = isPdf ? 'block' : 'none';
             if (nameEl) nameEl.textContent = item.name || '-';
             descriptionInput.value = item.description || '';
         } else {
@@ -1292,15 +1303,43 @@ async function getMediaItems() {
     }
 }
 
+function isAllowedMediaFile(file) {
+    if (!file) return false;
+    const isImage = file.type.startsWith('image/');
+    const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+    return isImage || isPdf;
+}
+
+function getMediaKindFromItem(item) {
+    if (window.GalleryMediaUtils && window.GalleryMediaUtils.getMediaKind) {
+        return window.GalleryMediaUtils.getMediaKind(item);
+    }
+    const mime = String(item?.type || '').toLowerCase();
+    if (item?.mediaType === 'pdf' || mime === 'application/pdf' || /\.pdf$/i.test(item?.name || '')) {
+        return 'pdf';
+    }
+    return 'image';
+}
+
 function handleMediaUpload(files) {
+    const MAX_PDF_BYTES = 8 * 1024 * 1024;
     Array.from(files).forEach(file => {
-        if (!file.type.startsWith('image/')) return;
+        if (!isAllowedMediaFile(file)) {
+            showToast('Yalnızca görsel veya PDF dosyası yükleyebilirsiniz.', 'error');
+            return;
+        }
+        const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+        if (isPdf && file.size > MAX_PDF_BYTES) {
+            showToast('PDF dosyası en fazla 8 MB olabilir.', 'error');
+            return;
+        }
         const reader = new FileReader();
         reader.onload = async function(e) {
             const mediaItem = {
                 name: file.name,
                 size: formatFileSize(file.size),
-                type: file.type,
+                type: isPdf ? 'application/pdf' : file.type,
+                mediaType: isPdf ? 'pdf' : 'image',
                 data: e.target.result,
                 description: ''
             };
@@ -1312,9 +1351,9 @@ function handleMediaUpload(files) {
                 });
                 if (res.status === 401) { logout(); return; }
                 if (!res.ok) throw new Error();
-                showToast('Fotoğraf yüklendi!', 'success');
+                showToast(isPdf ? 'PDF yüklendi!' : 'Görsel yüklendi!', 'success');
             } catch (err) {
-                showToast('Sunucuya bağlanılamadı. Fotoğraf yüklenemedi. Lütfen tekrar deneyin.', 'error');
+                showToast('Sunucuya bağlanılamadı. Dosya yüklenemedi. Lütfen tekrar deneyin.', 'error');
             }
             renderMediaGallery();
         };
@@ -1345,9 +1384,14 @@ async function renderMediaGallery() {
     }
     grid.style.display = 'grid';
     emptyState.style.display = 'none';
-    grid.innerHTML = mediaItems.map(item => `
-        <div class="media-item" data-id="${item.id}">
-            <img src="${item.data}" alt="${item.name}">
+    grid.innerHTML = mediaItems.map(item => {
+        const isPdf = getMediaKindFromItem(item) === 'pdf';
+        const preview = isPdf
+            ? `<div class="media-pdf-thumb"><i class="fas fa-file-pdf"></i><span>PDF</span></div>`
+            : `<img src="${item.data}" alt="${item.name}">`;
+        return `
+        <div class="media-item ${isPdf ? 'media-item-pdf' : ''}" data-id="${item.id}">
+            ${preview}
             <div class="media-item-overlay">
                 <div class="media-item-info">
                     <div class="media-item-name">${item.name}</div>
@@ -1367,7 +1411,8 @@ async function renderMediaGallery() {
                 </div>
             </div>
         </div>
-    `).join('');
+        `;
+    }).join('');
 }
 
 window.copyMediaUrl = function(id) {
@@ -1406,7 +1451,7 @@ window.editMediaDescription = async function(id) {
 };
 
 window.deleteMedia = async function(id) {
-    if (!confirm('Bu fotoğrafı silmek istediğinizden emin misiniz?')) return;
+    if (!confirm('Bu dosyayı silmek istediğinizden emin misiniz?')) return;
     try {
         const r = await fetchWithRetry(API_BASE + '/api/media/' + encodeURIComponent(id), {
             method: 'DELETE',
@@ -1414,7 +1459,7 @@ window.deleteMedia = async function(id) {
         });
         if (r.status === 401) { logout(); return; }
         if (!r.ok) throw new Error();
-        showToast('Fotoğraf silindi!', 'success');
+        showToast('Dosya silindi!', 'success');
     } catch (e) {
         showToast('Sunucuya bağlanılamadı. Silme işlemi yapılamadı. Lütfen tekrar deneyin.', 'error');
     }

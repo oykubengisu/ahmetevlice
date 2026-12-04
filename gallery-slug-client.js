@@ -4,7 +4,7 @@
 (function (global) {
   function stripExtension(filename) {
     if (!filename) return '';
-    return String(filename).replace(/\.(jpe?g|png|gif|webp|bmp|svg)$/i, '');
+    return String(filename).replace(/\.(pdf|jpe?g|png|gif|webp|bmp|svg)$/i, '');
   }
 
   var TR = {

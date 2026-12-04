@@ -261,6 +261,13 @@ app.post('/api/media', requireAuth, (req, res) => {
     return res.status(400).json({ error: 'name ve data zorunludur' });
   }
 
+  const mime = String(item.type || '').toLowerCase();
+  const isPdf = mime === 'application/pdf' || /\.pdf$/i.test(String(item.name || ''));
+  const isImage = mime.startsWith('image/');
+  if (!isPdf && !isImage) {
+    return res.status(400).json({ error: 'Yalnızca görsel veya PDF dosyası yüklenebilir' });
+  }
+
   const id = item.id || Date.now().toString(36) + Math.random().toString(36).slice(2);
   const now = new Date().toISOString();
 
@@ -268,6 +275,7 @@ app.post('/api/media', requireAuth, (req, res) => {
   const newRow = {
     ...item,
     description: (item.description || '').toString(),
+    mediaType: isPdf ? 'pdf' : 'image',
     id,
     uploadedAt: now
   };

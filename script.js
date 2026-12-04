@@ -962,6 +962,14 @@ async function loadContactContent() {
     if (footerAddress && contactContent.address) {
         footerAddress.textContent = contactContent.address;
     }
+
+    const mapIframe = document.querySelector('.contact-map iframe');
+    if (mapIframe && contactContent.map) {
+        mapIframe.src = contactContent.map;
+        if (contactContent.address) {
+            mapIframe.title = 'Google Haritası - ' + contactContent.address.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+        }
+    }
 }
 
 /**

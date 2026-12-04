@@ -81,6 +81,32 @@
             background: rgba(248, 250, 252, 0.6);
         }
 
+        .gallery-detail-pdf-actions {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .gallery-detail-pdf-actions .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: var(--accent);
+            color: var(--white);
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .gallery-detail-pdf-embed {
+            width: 100%;
+            height: 74vh;
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md);
+            background: var(--white);
+        }
+
         .gallery-detail-caption {
             height: 26px;
             min-height: 26px;
@@ -152,8 +178,15 @@
 
         <section class="container">
             <div class="gallery-detail-card" id="gallery-detail-card" style="display:none;">
-                <div class="gallery-detail-media">
-                    <img id="gallery-detail-image" alt="Galeri görseli">
+                <div class="gallery-detail-media" id="gallery-detail-media">
+                    <div class="gallery-detail-pdf-actions" id="gallery-detail-pdf-actions" style="display:none;">
+                        <a href="#" id="gallery-detail-pdf-open" class="btn" target="_blank" rel="noopener noreferrer">
+                            <i class="fas fa-file-pdf"></i>
+                            <span>PDF'i Yeni Sekmede Aç</span>
+                        </a>
+                    </div>
+                    <img id="gallery-detail-image" alt="Galeri görseli" style="display:none;">
+                    <iframe id="gallery-detail-pdf" class="gallery-detail-pdf-embed" title="Galeri PDF" style="display:none;"></iframe>
                     <div class="gallery-detail-caption" id="gallery-detail-caption"></div>
                 </div>
             </div>
@@ -168,6 +201,8 @@
 
     <script src="/script.js"></script>
     <script src="/gallery-slug-client.js"></script>
+    <script src="/gallery-media-utils.js"></script>
+    <script src="/blog-pdf-utils.js"></script>
     <script>
         const API_BASE_GALLERY = '';
         const GALLERY_SITE_ORIGIN = 'https://ahmetevlice.com';
@@ -179,10 +214,17 @@
             return m ? decodeURIComponent(m[1]) : '';
         }
 
-        /** Dosya adından görsel uzantısını kaldırır (.jpeg, .jpg vb.) */
+        /** Dosya adından uzantıyı kaldırır */
         function stripImageExtension(filename) {
             if (!filename) return '';
-            return String(filename).replace(/\.(jpe?g|png|gif|webp|bmp|svg)$/i, '');
+            if (window.GalleryMediaUtils && window.GalleryMediaUtils.stripMediaExtension) {
+                return window.GalleryMediaUtils.stripMediaExtension(filename);
+            }
+            return String(filename).replace(/\.(pdf|jpe?g|png|gif|webp|bmp|svg)$/i, '');
+        }
+
+        function isPdfMedia(item) {
+            return window.GalleryMediaUtils && window.GalleryMediaUtils.isPdfMedia(item);
         }
 
         /** Başlıkta gösterilecek metin: önce açıklama, yoksa uzantısız dosya adı */
@@ -204,6 +246,9 @@
             const cardEl = document.getElementById('gallery-detail-card');
             const emptyEl = document.getElementById('gallery-detail-empty');
             const imageEl = document.getElementById('gallery-detail-image');
+            const pdfEl = document.getElementById('gallery-detail-pdf');
+            const pdfActionsEl = document.getElementById('gallery-detail-pdf-actions');
+            const pdfOpenEl = document.getElementById('gallery-detail-pdf-open');
             const captionEl = document.getElementById('gallery-detail-caption');
             const canonicalEl = document.getElementById('gallery-canonical');
             const metaDescEl = document.querySelector('meta[name="description"]');
@@ -259,7 +304,7 @@
                 canonicalEl.setAttribute('href', GALLERY_SITE_ORIGIN + '/galeri/' + encodeURIComponent(media.slug));
             }
             if (metaDescEl) {
-                metaDescEl.setAttribute('content', displayTitle + ' — Prof. Dr. Ahmet Evlice galeri görseli.');
+                metaDescEl.setAttribute('content', displayTitle + ' — Prof. Dr. Ahmet Evlice galeri içeriği.');
             }
 
             var path = window.location.pathname || '';
@@ -268,8 +313,30 @@
                 history.replaceState({}, '', '/galeri/' + encodeURIComponent(media.slug));
             }
 
-            imageEl.src = media.data;
-            imageEl.alt = displayTitle;
+            const pdfMode = isPdfMedia(media);
+            if (pdfMode) {
+                const pdfUrl = window.BlogPdfUtils
+                    ? window.BlogPdfUtils.resolvePdfUrl('', media.data)
+                    : media.data;
+                imageEl.style.display = 'none';
+                imageEl.removeAttribute('src');
+                if (pdfUrl) {
+                    pdfEl.src = pdfUrl;
+                    pdfEl.style.display = 'block';
+                    if (pdfActionsEl) pdfActionsEl.style.display = 'flex';
+                    if (pdfOpenEl) pdfOpenEl.href = pdfUrl;
+                } else {
+                    pdfEl.style.display = 'none';
+                    if (pdfActionsEl) pdfActionsEl.style.display = 'none';
+                }
+            } else {
+                pdfEl.style.display = 'none';
+                pdfEl.removeAttribute('src');
+                if (pdfActionsEl) pdfActionsEl.style.display = 'none';
+                imageEl.style.display = 'block';
+                imageEl.src = media.data;
+                imageEl.alt = displayTitle;
+            }
 
             const desc = media.description != null ? String(media.description).trim() : '';
             if (desc) {
