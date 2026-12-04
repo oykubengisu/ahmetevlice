@@ -1170,16 +1170,22 @@ function initPageForms() {
     if (contactForm) {
         contactForm.addEventListener('submit', async (e) => {
             e.preventDefault();
+            const address = document.getElementById('contact-address').value;
+            let mapUrl = document.getElementById('contact-map').value.trim();
+            if (window.MapsEmbedUtils) {
+                mapUrl = window.MapsEmbedUtils.toGoogleMapsEmbedUrl(mapUrl, address);
+            }
             const contactContent = {
                 phone1: document.getElementById('contact-phone1').value,
                 phone2: document.getElementById('contact-phone2').value,
                 email: document.getElementById('contact-email').value,
-                address: document.getElementById('contact-address').value,
+                address,
                 hoursWeekday: document.getElementById('contact-hours-weekday').value,
                 hoursSaturday: document.getElementById('contact-hours-saturday').value,
                 whatsapp: document.getElementById('contact-whatsapp').value,
-                map: document.getElementById('contact-map').value
+                map: mapUrl
             };
+            if (mapUrl) document.getElementById('contact-map').value = mapUrl;
             if (await savePage('contact', contactContent)) showToast('İletişim bilgileri kaydedildi!', 'success');
         });
     }

@@ -617,7 +617,11 @@
                         </div>
                         <div class="form-group">
                             <label>Google Maps Embed URL</label>
-                            <input type="url" id="contact-map" placeholder="Google Maps iframe URL">
+                            <input type="url" id="contact-map" placeholder="https://www.google.com/maps/embed?pb=... veya output=embed">
+                            <small style="display: block; margin-top: 5px; color: var(--text-secondary); font-size: 12px;">
+                                <strong>maps.app.goo.gl</strong> kısa linki iframe’de çalışmaz; kaydederken otomatik embed formatına çevrilir.
+                                İsterseniz Google Maps → Paylaş → <em>Haritayı yerleştir</em> → <code>src</code> adresini yapıştırın.
+                            </small>
                         </div>
                         <button type="submit" class="btn btn-primary">
                             <i class="fas fa-save"></i>
@@ -805,6 +809,7 @@
     </div>
     
     <script src="/gallery-media-utils.js"></script>
+    <script src="/maps-embed-utils.js"></script>
     <script src="/admin/admin.js"></script>
 </body>
 </html>

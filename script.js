@@ -973,7 +973,10 @@ async function loadContactContent() {
 
     const mapIframe = document.querySelector('.contact-map iframe');
     if (mapIframe && contactContent.map) {
-        mapIframe.src = contactContent.map;
+        const embedUrl = window.MapsEmbedUtils
+            ? window.MapsEmbedUtils.toGoogleMapsEmbedUrl(contactContent.map, contactContent.address)
+            : contactContent.map;
+        mapIframe.src = embedUrl;
         if (contactContent.address) {
             mapIframe.title = 'Google Haritası - ' + contactContent.address.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
         }
