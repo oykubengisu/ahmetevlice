@@ -772,18 +772,11 @@ async function loadHeroContent() {
         statLabels[0].textContent = heroContent.stat1Label;
     }
     
-    if (heroContent.stat2Number && statNumbers[1]) {
-        statNumbers[1].setAttribute('data-count', heroContent.stat2Number);
+    if (heroContent.stat3Number && statNumbers[1]) {
+        statNumbers[1].setAttribute('data-count', heroContent.stat3Number);
     }
-    if (heroContent.stat2Label && statLabels[1]) {
-        statLabels[1].textContent = heroContent.stat2Label;
-    }
-    
-    if (heroContent.stat3Number && statNumbers[2]) {
-        statNumbers[2].setAttribute('data-count', heroContent.stat3Number);
-    }
-    if (heroContent.stat3Label && statLabels[2]) {
-        statLabels[2].textContent = heroContent.stat3Label;
+    if (heroContent.stat3Label && statLabels[1]) {
+        statLabels[1].innerHTML = String(heroContent.stat3Label).replace(/\n/g, '<br>');
     }
     
     // Update hero image
