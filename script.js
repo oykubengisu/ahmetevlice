@@ -970,17 +970,6 @@ async function loadContactContent() {
     if (footerAddress && contactContent.address) {
         footerAddress.textContent = contactContent.address;
     }
-
-    const mapIframe = document.querySelector('.contact-map iframe');
-    if (mapIframe && contactContent.map) {
-        const embedUrl = window.MapsEmbedUtils
-            ? window.MapsEmbedUtils.toGoogleMapsEmbedUrl(contactContent.map, contactContent.address)
-            : contactContent.map;
-        mapIframe.src = embedUrl;
-        if (contactContent.address) {
-            mapIframe.title = 'Google Haritası - ' + contactContent.address.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
-        }
-    }
 }
 
 /**

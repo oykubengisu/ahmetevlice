@@ -1107,7 +1107,6 @@ async function loadPageContent() {
             if (content.hoursWeekday) document.getElementById('contact-hours-weekday').value = content.hoursWeekday;
             if (content.hoursSaturday) document.getElementById('contact-hours-saturday').value = content.hoursSaturday;
             if (content.whatsapp) document.getElementById('contact-whatsapp').value = content.whatsapp;
-            if (content.map) document.getElementById('contact-map').value = content.map;
         } else if (key === 'social') {
             if (content.facebook) document.getElementById('social-facebook').value = content.facebook;
             if (content.instagram) document.getElementById('social-instagram').value = content.instagram;
@@ -1170,22 +1169,15 @@ function initPageForms() {
     if (contactForm) {
         contactForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const address = document.getElementById('contact-address').value;
-            let mapUrl = document.getElementById('contact-map').value.trim();
-            if (window.MapsEmbedUtils) {
-                mapUrl = window.MapsEmbedUtils.toGoogleMapsEmbedUrl(mapUrl, address);
-            }
             const contactContent = {
                 phone1: document.getElementById('contact-phone1').value,
                 phone2: document.getElementById('contact-phone2').value,
                 email: document.getElementById('contact-email').value,
-                address,
+                address: document.getElementById('contact-address').value,
                 hoursWeekday: document.getElementById('contact-hours-weekday').value,
                 hoursSaturday: document.getElementById('contact-hours-saturday').value,
-                whatsapp: document.getElementById('contact-whatsapp').value,
-                map: mapUrl
+                whatsapp: document.getElementById('contact-whatsapp').value
             };
-            if (mapUrl) document.getElementById('contact-map').value = mapUrl;
             if (await savePage('contact', contactContent)) showToast('İletişim bilgileri kaydedildi!', 'success');
         });
     }
