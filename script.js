@@ -732,16 +732,27 @@ function initWhatsAppButton() {
 /**
  * Load Hero Section Content (API öncelikli)
  */
+function isLegacyOrtadoguText(text) {
+    return /ortadoğu/i.test(String(text || ''));
+}
+
 async function loadHeroContent() {
     let heroContent = {};
     try {
-        const r = await fetch(API_BASE + '/api/pages/hero');
-        if (r.ok) heroContent = await r.json();
-        else throw new Error();
+        const r = await fetch(API_BASE + '/api/pages/hero', { cache: 'no-store' });
+        if (r.ok) {
+            heroContent = await r.json();
+            localStorage.setItem('page_hero', JSON.stringify(heroContent));
+        } else throw new Error();
     } catch (e) {
         heroContent = JSON.parse(localStorage.getItem('page_hero') || '{}');
     }
-    if (Object.keys(heroContent).length) localStorage.setItem('page_hero', JSON.stringify(heroContent));
+    if (heroContent.stat2Label && isLegacyOrtadoguText(heroContent.stat2Label)) {
+        delete heroContent.stat2Label;
+    }
+    if (heroContent.stat3Label && isLegacyOrtadoguText(heroContent.stat3Label)) {
+        delete heroContent.stat3Label;
+    }
     
     // Update subtitle
     const subtitleEl = document.querySelector('.hero-title .title-small');
@@ -803,13 +814,17 @@ async function loadHeroContent() {
 async function loadAboutContent() {
     let aboutContent = {};
     try {
-        const r = await fetch(API_BASE + '/api/pages/about');
-        if (r.ok) aboutContent = await r.json();
-        else throw new Error();
+        const r = await fetch(API_BASE + '/api/pages/about', { cache: 'no-store' });
+        if (r.ok) {
+            aboutContent = await r.json();
+            localStorage.setItem('page_about', JSON.stringify(aboutContent));
+        } else throw new Error();
     } catch (e) {
         aboutContent = JSON.parse(localStorage.getItem('page_about') || '{}');
     }
-    if (Object.keys(aboutContent).length) localStorage.setItem('page_about', JSON.stringify(aboutContent));
+    if (aboutContent.text1 && isLegacyOrtadoguText(aboutContent.text1)) {
+        delete aboutContent.text1;
+    }
     
     // Update title
     const titleEl = document.querySelector('.about .section-title');
